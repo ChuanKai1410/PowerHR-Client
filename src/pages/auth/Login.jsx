@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react';
 import KeyboardCapslockRoundedIcon from '@mui/icons-material/KeyboardCapslockRounded';
 import { useLoginMutation } from '@features/auth/authApiSlice';
 import { setCredentials } from '@features/auth/authSlice';
+import { loginErrorMessage } from '@features/auth/loginError';
 import { useNavigate } from 'react-router-dom';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useDispatch } from 'react-redux';
@@ -72,15 +73,8 @@ const Login = () => {
                     navigate(PATHS.DASHBOARD.INDEX);
                 })
                 .catch((err) => {
-                    const { data, error } = err;
-
                     helpers.setStatus({ success: false });
-                    if (data) {
-                        helpers.setErrors({ submit: data.error });
-                    }
-                    if (error) {
-                        helpers.setErrors({ submit: 'Internal Server Error' });
-                    }
+                    helpers.setErrors({ submit: loginErrorMessage(err) });
                     helpers.setSubmitting(false);
                 });
         },
