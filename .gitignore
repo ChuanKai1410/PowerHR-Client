@@ -26,3 +26,7 @@ dist-ssr
 .env
 package-lock.json
 .vercel
+
+# Keep project reports outside this repository; only README Markdown is tracked.
+*.[mM][dD]
+![rR][eE][aA][dD][mM][eE].[mM][dD]
