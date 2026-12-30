@@ -1,12 +1,24 @@
-import { useState } from 'react';
+import DynamicSortFilter from './DynamicSortFilter';
+import { useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Alert, Box, Button, Card, LinearProgress, Pagination, Stack, Typography } from '@mui/material';
 import { useGetCompanyReviewsQuery } from '@features/review/companyReviewApiSlice';
 import ReviewCard from './ReviewCard';
 
 export default function CompanyReviews() {
+    const location = useLocation();
+    return <Dashboard key={location.search} />;
+}
+
+function Dashboard() {
+    const [filters, setFilters] = useState({});
+    const filter = useCallback((values) => {
+        setPage(1);
+        setFilters(values);
+    }, []);
+    const filtered = Boolean(filters.rating || filters.salaryRange || filters.search);
     const user = useSelector((state) => state.auth.user);
     const [search, setSearch] = useSearchParams();
     const companyId = search.get('companyId') || undefined;
@@ -14,11 +26,12 @@ export default function CompanyReviews() {
     const allowed = user.role === 'Applicant';
     const {
         currentData: data,
+        data: previous,
         isFetching,
         isError,
         refetch,
     } = useGetCompanyReviewsQuery(
-        { account: user._id, params: { companyId, page } },
+        { account: user._id, params: { ...filters, companyId, page } },
         { skip: !allowed, refetchOnMountOrArgChange: true },
     );
     if (!allowed) return <Alert severity="warning">Applicant access required.</Alert>;
@@ -67,6 +80,12 @@ export default function CompanyReviews() {
                     ))}
                 </Box>
             )}
+            <DynamicSortFilter
+                filters={filters}
+                onChange={filter}
+                salaryRanges={previous?.salaryRanges || []}
+                scoped={Boolean(companyId)}
+            />
             {isFetching && <LinearProgress aria-label="Loading reviews" />}
             {isError ? (
                 <Alert
@@ -77,12 +96,14 @@ export default function CompanyReviews() {
                         </Button>
                     }
                 >
-                    Could not load reviews.
+                    {filtered ? 'Could not filter reviews.' : 'Could not load reviews.'}
                 </Alert>
             ) : (
                 data && (
                     <>
-                        {data.total === 0 && <Alert severity="info">No Reviews Available.</Alert>}
+                        {data.total === 0 && (
+                            <Alert severity="info">{filtered ? 'No matching results.' : 'No Reviews Available.'}</Alert>
+                        )}
                         {data.items.map((review) => (
                             <ReviewCard key={review._id} review={review} />
                         ))}
