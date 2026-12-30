@@ -20,6 +20,7 @@ function Dashboard() {
         setPage(1);
         setFilters(values);
     }, []);
+    const [posted, setPosted] = useState(false);
     const filtered = Boolean(filters.rating || filters.salaryRange || filters.search);
     const user = useSelector((state) => state.auth.user);
     const [search, setSearch] = useSearchParams();
@@ -35,7 +36,7 @@ function Dashboard() {
         refetch,
     } = useGetCompanyReviewsQuery(
         { account: user._id, hr, params: { ...filters, companyId, page } },
-        { skip: !allowed, refetchOnMountOrArgChange: true },
+        { skip: !allowed, refetchOnMountOrArgChange: true, pollingInterval: hr ? 0 : 4000 },
     );
     if (!allowed) return <Alert severity="warning">Applicant or HR access required.</Alert>;
     return (
@@ -89,8 +90,13 @@ function Dashboard() {
                 salaryRanges={previous?.salaryRanges || []}
                 scoped={hr || Boolean(companyId)}
             />
-            {isFetching && <LinearProgress aria-label="Loading reviews" />}
-            {isError ? (
+            {posted && (
+                <Alert severity="success" onClose={() => setPosted(false)}>
+                    Response published.
+                </Alert>
+            )}
+            {isFetching && !data && <LinearProgress aria-label="Loading reviews" />}
+            {isError && (
                 <Alert
                     severity="error"
                     action={
@@ -101,26 +107,25 @@ function Dashboard() {
                 >
                     {filtered ? 'Could not filter reviews.' : 'Could not load reviews.'}
                 </Alert>
-            ) : (
-                data && (
-                    <>
-                        {data.total === 0 && (
-                            <Alert severity="info">{filtered ? 'No matching results.' : 'No Reviews Available.'}</Alert>
-                        )}
-                        {data.items.map((review) => (
-                            <ReviewCard key={review._id} review={review}>
-                                {hr && <ManageReviewResponse review={review} />}
-                            </ReviewCard>
-                        ))}
-                        {data.total > data.pageSize && (
-                            <Pagination
-                                count={Math.ceil(data.total / data.pageSize)}
-                                page={page}
-                                onChange={(_, value) => setPage(value)}
-                            />
-                        )}
-                    </>
-                )
+            )}
+            {data && (
+                <>
+                    {data.total === 0 && (
+                        <Alert severity="info">{filtered ? 'No matching results.' : 'No Reviews Available.'}</Alert>
+                    )}
+                    {data.items.map((review) => (
+                        <ReviewCard key={review._id} review={review}>
+                            {hr && <ManageReviewResponse review={review} onPosted={() => setPosted(true)} />}
+                        </ReviewCard>
+                    ))}
+                    {data.total > data.pageSize && (
+                        <Pagination
+                            count={Math.ceil(data.total / data.pageSize)}
+                            page={page}
+                            onChange={(_, value) => setPage(value)}
+                        />
+                    )}
+                </>
             )}
         </Stack>
     );

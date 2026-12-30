@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import { usePostReviewResponseMutation } from '@features/review/companyReviewApiSlice';
 
-export default function ManageReviewResponse({ review }) {
+export default function ManageReviewResponse({ review, onPosted }) {
     const [open, setOpen] = useState(false);
     const [text, setText] = useState('');
     const [warning, setWarning] = useState('');
@@ -30,6 +30,7 @@ export default function ManageReviewResponse({ review }) {
         try {
             await post({ id: review._id, responseContent: text.trim() }).unwrap();
             close();
+            onPosted();
         } catch {
             setWarning('Could not post your response. Check your connection and try again.');
         }
@@ -79,4 +80,4 @@ export default function ManageReviewResponse({ review }) {
         </>
     );
 }
-ManageReviewResponse.propTypes = { review: PropTypes.object.isRequired };
+ManageReviewResponse.propTypes = { review: PropTypes.object.isRequired, onPosted: PropTypes.func.isRequired };

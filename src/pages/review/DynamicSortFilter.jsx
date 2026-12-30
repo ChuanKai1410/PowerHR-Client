@@ -13,6 +13,8 @@ export default function DynamicSortFilter({ filters, onChange, salaryRanges, sco
     const field = (name, label, choices) => (
         <TextField
             select
+            SelectProps={{ displayEmpty: true }}
+            InputLabelProps={{ shrink: true }}
             size="small"
             label={label}
             value={filters[name] || ''}
