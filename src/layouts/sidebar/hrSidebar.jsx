@@ -1,3 +1,4 @@
+import ReviewsIcon from '@mui/icons-material/ReviewsOutlined';
 import PATHS from '@constants/routes/paths';
 import { SvgIcon } from '@mui/material';
 import HomeSmileIcon from '../../icons/untitled-ui/duocolor/home-smile';
@@ -63,6 +64,7 @@ const hrSection = [
                     },
                 ],
             },
+            { title: 'Reviews', path: PATHS.REVIEWS, icon: <ReviewsIcon fontSize="small" /> },
             {
                 title: 'Analytic',
                 items: [

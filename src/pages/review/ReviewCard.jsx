@@ -75,7 +75,7 @@ export default function ReviewCard({ review, children }) {
                 </Collapse>
                 <Divider />
                 <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" gap={1}>
-                    {company && (
+                    {company && !children && (
                         <Button size="small" component={Link} to={PATHS.REVIEWS + '?companyId=' + company._id}>
                             Company reviews
                         </Button>

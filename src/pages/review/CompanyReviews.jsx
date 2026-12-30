@@ -1,3 +1,4 @@
+import ManageReviewResponse from './ManageReviewResponse';
 import DynamicSortFilter from './DynamicSortFilter';
 import { useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
@@ -9,7 +10,8 @@ import ReviewCard from './ReviewCard';
 
 export default function CompanyReviews() {
     const location = useLocation();
-    return <Dashboard key={location.search} />;
+    const user = useSelector((state) => state.auth.user);
+    return <Dashboard key={user._id + location.search} />;
 }
 
 function Dashboard() {
@@ -21,9 +23,10 @@ function Dashboard() {
     const filtered = Boolean(filters.rating || filters.salaryRange || filters.search);
     const user = useSelector((state) => state.auth.user);
     const [search, setSearch] = useSearchParams();
-    const companyId = search.get('companyId') || undefined;
+    const hr = user.role === 'HR';
+    const companyId = hr ? undefined : search.get('companyId') || undefined;
     const [page, setPage] = useState(1);
-    const allowed = user.role === 'Applicant';
+    const allowed = hr || user.role === 'Applicant';
     const {
         currentData: data,
         data: previous,
@@ -31,10 +34,10 @@ function Dashboard() {
         isError,
         refetch,
     } = useGetCompanyReviewsQuery(
-        { account: user._id, params: { ...filters, companyId, page } },
+        { account: user._id, hr, params: { ...filters, companyId, page } },
         { skip: !allowed, refetchOnMountOrArgChange: true },
     );
-    if (!allowed) return <Alert severity="warning">Applicant access required.</Alert>;
+    if (!allowed) return <Alert severity="warning">Applicant or HR access required.</Alert>;
     return (
         <Stack spacing={2.5} sx={{ pb: 5 }}>
             <Helmet>
@@ -84,7 +87,7 @@ function Dashboard() {
                 filters={filters}
                 onChange={filter}
                 salaryRanges={previous?.salaryRanges || []}
-                scoped={Boolean(companyId)}
+                scoped={hr || Boolean(companyId)}
             />
             {isFetching && <LinearProgress aria-label="Loading reviews" />}
             {isError ? (
@@ -105,7 +108,9 @@ function Dashboard() {
                             <Alert severity="info">{filtered ? 'No matching results.' : 'No Reviews Available.'}</Alert>
                         )}
                         {data.items.map((review) => (
-                            <ReviewCard key={review._id} review={review} />
+                            <ReviewCard key={review._id} review={review}>
+                                {hr && <ManageReviewResponse review={review} />}
+                            </ReviewCard>
                         ))}
                         {data.total > data.pageSize && (
                             <Pagination
