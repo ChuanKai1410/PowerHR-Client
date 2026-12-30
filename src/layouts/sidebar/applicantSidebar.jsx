@@ -1,3 +1,4 @@
+import ReviewsIcon from '@mui/icons-material/ReviewsOutlined';
 import HomeSmileIcon from '../../icons/untitled-ui/duocolor/home-smile';
 import PATHS from '@constants/routes/paths';
 import { SvgIcon } from '@mui/material';
@@ -32,6 +33,7 @@ const applicantSection = [
                     // },
                 ],
             },
+            { title: 'Reviews', path: PATHS.REVIEWS, icon: <ReviewsIcon fontSize="small" /> },
             // {
             //     title: 'Transfer Document',
             //     path: PATHS.JOB.TRANSFER_DOCUMENT,

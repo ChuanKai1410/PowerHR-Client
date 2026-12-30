@@ -1,4 +1,5 @@
-import { useSearchParams } from 'react-router-dom';
+import PATHS from '@constants/routes/paths';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useGetCompanyProfileQuery, useUpdateCompanyMutation } from '@features/company/companyApiSlice';
 import { Grid, Typography, Card, Stack, Avatar, Button, TextField } from '@mui/material';
@@ -191,6 +192,11 @@ export default function ProfileCompany() {
                             <Typography variant="h4">{data.name}</Typography>
                         </Stack>
 
+                        {user.role === 'Applicant' && companyId && (
+                            <Button component={Link} to={PATHS.REVIEWS + '?companyId=' + companyId}>
+                                View reviews
+                            </Button>
+                        )}
                         {user.role === 'Admin' && user.company === data._id && !isEdit && (
                             <Button variant="contained" color="primary" onClick={() => setIsEdit(true)}>
                                 Edit

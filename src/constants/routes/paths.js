@@ -21,6 +21,7 @@ const PATHS = {
         DOCUMENTLIST: '/company/transferknowledge/:employeeId',
         FINAL_SETTLEMENT: '/company/settlement/:employeeId'
     },
+    REVIEWS: '/reviews',
     DASHBOARD: {
         INDEX: '/dashboard',
     },
