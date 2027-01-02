@@ -7,7 +7,7 @@ import PropTypes from 'prop-types';
 import { Alert, Box, Button, Card, LinearProgress, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import PATHS from '@constants/routes/paths';
 import { useGenerateReviewReportMutation } from '@features/review/companyReviewApiSlice';
-import { reportDetails, reportTitle } from './reportData';
+import { reportDetails, reportTitle, trendPoints } from './reportData';
 
 function Chart({ title, rows, score = false }) {
     const max = score ? 5 : Math.max(1, ...rows.map(([, n]) => n));
@@ -46,6 +46,7 @@ Chart.propTypes = { title: PropTypes.string.isRequired, rows: PropTypes.array.is
 
 function Report({ report }) {
     const info = reportDetails(report);
+    const trend = trendPoints(info.months);
     return (
         <Stack spacing={2}>
             <Card sx={{ px: 3, py: 2.5, overflowWrap: 'anywhere' }}>
@@ -88,12 +89,43 @@ function Report({ report }) {
                 ))}
             </Box>
             <Box display="grid" gap={2} gridTemplateColumns={{ xs: '1fr', md: '1fr 1fr' }}>
-                <Stack spacing={2}>
-                    <Chart title="Rating distribution" rows={info.stars} />
-                    <Chart title="Category averages out of 5" rows={info.categories} score />
-                </Stack>
-                <Chart title="Reviews per month" rows={info.months} />
+                <Chart title="Rating distribution" rows={info.stars} />
+                <Chart title="Category averages out of 5" rows={info.categories} score />
             </Box>
+            <Card sx={{ p: 2.5, minWidth: 0 }}>
+                <Typography variant="h6">Reviews per month</Typography>
+                <Box sx={{ overflowX: 'auto', color: 'primary.main' }}>
+                    <svg
+                        role="img"
+                        aria-label={trend.map((p) => p.label + ' — ' + p.count).join(', ')}
+                        viewBox="0 0 520 162"
+                        style={{ width: '100%', minWidth: trend.length * 58, maxHeight: 265, display: 'block' }}
+                    >
+                        {[26, 79, 132].map((y) => (
+                            <line key={y} x1={15} x2={505} y1={y} y2={y} stroke="currentColor" strokeOpacity="0.18" />
+                        ))}
+                        {trend.length > 1 && (
+                            <polyline
+                                points={trend.map((p) => p.x + ',' + p.y).join(' ')}
+                                stroke="currentColor"
+                                fill="none"
+                                strokeWidth="2"
+                            />
+                        )}
+                        {trend.map(({ label, count, x, y }) => (
+                            <Box key={label} component="g" sx={{ fill: (theme) => theme.palette.text.primary }}>
+                                <circle cx={x} cy={y} r="3" fill="currentColor" />
+                                <text x={x} y={y - 9} fontSize={10} textAnchor="middle">
+                                    {count}
+                                </text>
+                                <text x={x} y={152} fontSize={9} textAnchor="middle">
+                                    {label}
+                                </text>
+                            </Box>
+                        ))}
+                    </svg>
+                </Box>
+            </Card>
             <Typography variant="caption" color="text.secondary">
                 Sentiment uses overall stars only. Categories are scored separately. Counts include all published
                 reviews, including repeat reviews.

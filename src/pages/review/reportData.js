@@ -29,3 +29,14 @@ export function reportDetails(report) {
         ]),
     };
 }
+
+// Plot one point per calendar month, including empty months. The PDF and web page share the same scale.
+export function trendPoints(months) {
+    const maximum = Math.max(1, ...months.map(([, count]) => count));
+    return months.map(([label, count], i) => ({
+        label,
+        count,
+        x: months.length === 1 ? 260 : 22 + (476 * i) / (months.length - 1),
+        y: 132 - (106 * count) / maximum,
+    }));
+}

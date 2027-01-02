@@ -1,5 +1,5 @@
-import { Document, Page, Text, View, pdf } from '@react-pdf/renderer';
-import { reportDetails, reportTitle } from './reportData';
+import { Document, Page, Text, View, Svg, Line, Circle, pdf } from '@react-pdf/renderer';
+import { reportDetails, reportTitle, trendPoints } from './reportData';
 
 const ink = '#142847',
     blue = '#3159ce',
@@ -38,6 +38,7 @@ function bars(title, values, score = false) {
 
 export async function reportPdf(report) {
     const info = reportDetails(report);
+    const trend = trendPoints(info.months);
     const doc = (
         <Document title={reportTitle} author="PowerHR">
             <Page size="A4" style={{ padding: 34, fontSize: 9, color: ink, fontFamily: 'Helvetica' }}>
@@ -70,7 +71,36 @@ export async function reportPdf(report) {
                     ))}
                 </View>
                 {bars('Rating distribution', info.stars)}
-                {bars('Reviews per month', info.months)}
+                <Text style={section}>Reviews per month</Text>
+                <Svg width={520} height={162} viewBox="0 0 520 162">
+                    {[26, 79, 132].map((y) => (
+                        <Line key={y} x1={15} x2={505} y1={y} y2={y} stroke="#e8edf7" />
+                    ))}
+                    {trend.slice(1).map((point, i) => (
+                        <Line
+                            key={'line' + point.label}
+                            x1={trend[i].x}
+                            y1={trend[i].y}
+                            x2={point.x}
+                            y2={point.y}
+                            stroke={blue}
+                            strokeWidth={2}
+                        />
+                    ))}
+                    {trend.map(({ label, x, y }) => (
+                        <Circle key={label} cx={x} cy={y} r={3} fill={blue} />
+                    ))}
+                    {trend.map(({ label, count, x, y }) => (
+                        <Text key={'value' + label} x={x} y={y - 9} textAnchor="middle" style={{ fontSize: 9 }}>
+                            {String(count)}
+                        </Text>
+                    ))}
+                    {trend.map(({ label, x }) => (
+                        <Text key={'month' + label} x={x} y={152} textAnchor="middle" style={{ fontSize: 8 }}>
+                            {label}
+                        </Text>
+                    ))}
+                </Svg>
                 {bars('Category averages out of 5', info.categories, true)}
                 <Text style={{ color: muted, marginTop: 15, lineHeight: 1.4 }}>
                     Sentiment uses overall stars only. Categories are rated separately. Counts include repeat reviews.

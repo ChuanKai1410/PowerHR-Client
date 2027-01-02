@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reportDetails } from '../src/pages/review/reportData.js';
+import { reportDetails, trendPoints } from '../src/pages/review/reportData.js';
 import { reportCsv } from '../src/pages/review/reportCsv.js';
 
 const report = {
@@ -55,4 +55,15 @@ test('CSV neutralizes formula-like employer names and marks missing legacy score
     const csv = reportCsv({ ...report, companyName: ' =123', averageSalaryRating: null });
     assert.ok(csv.includes('"Company","\' =123"'));
     assert.ok(csv.includes('"Salary satisfaction","N/A"'));
+});
+
+test('the chart handles one month and draws zero months on the baseline', () => {
+    assert.equal(trendPoints([['Jun 26', 3]])[0].x, 260);
+    assert.deepEqual(
+        trendPoints([
+            ['Dec 26', 0],
+            ['Jan 27', 3],
+        ]).map((p) => p.y),
+        [132, 26],
+    );
 });
