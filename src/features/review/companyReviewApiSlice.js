@@ -2,6 +2,14 @@ import { apiSlice } from '../../store/api/apiSlice';
 
 export const companyReviewApiSlice = apiSlice.enhanceEndpoints({ addTagTypes: ['CompanyReview'] }).injectEndpoints({
     endpoints: (builder) => ({
+        eligibleCompanies: builder.query({
+            query: () => '/reviews/companies',
+            keepUnusedDataFor: 0,
+        }),
+        submitReview: builder.mutation({
+            query: (body) => ({ url: '/reviews', method: 'POST', body }),
+            invalidatesTags: (result) => (result ? ['CompanyReview'] : []),
+        }),
         postReviewResponse: builder.mutation({
             query: ({ id, responseContent }) => ({
                 url: '/reviews/hr/' + id + '/responses',
@@ -18,4 +26,9 @@ export const companyReviewApiSlice = apiSlice.enhanceEndpoints({ addTagTypes: ['
     }),
 });
 
-export const { usePostReviewResponseMutation, useGetCompanyReviewsQuery } = companyReviewApiSlice;
+export const {
+    useEligibleCompaniesQuery,
+    useSubmitReviewMutation,
+    usePostReviewResponseMutation,
+    useGetCompanyReviewsQuery,
+} = companyReviewApiSlice;

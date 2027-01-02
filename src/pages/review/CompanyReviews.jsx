@@ -1,3 +1,5 @@
+import PropTypes from 'prop-types';
+import SubmitStructuredReview from './SubmitStructuredReview';
 import ManageReviewResponse from './ManageReviewResponse';
 import DynamicSortFilter from './DynamicSortFilter';
 import { useState, useCallback } from 'react';
@@ -11,10 +13,21 @@ import ReviewCard from './ReviewCard';
 export default function CompanyReviews() {
     const location = useLocation();
     const user = useSelector((state) => state.auth.user);
-    return <Dashboard key={user._id + location.search} />;
+    const [published, setPublished] = useState(false);
+    return (
+        <>
+            {published && (
+                <Alert severity="success" sx={{ mb: 2 }} onClose={() => setPublished(false)}>
+                    Review published anonymously.
+                </Alert>
+            )}
+            <Dashboard key={user._id + location.search} onPublished={() => setPublished(true)} />
+        </>
+    );
 }
 
-function Dashboard() {
+function Dashboard({ onPublished }) {
+    const [writing, setWriting] = useState(false);
     const [filters, setFilters] = useState({});
     const filter = useCallback((values) => {
         setPage(1);
@@ -55,6 +68,11 @@ function Dashboard() {
                 <Typography variant="h4" component="h1">
                     {data?.company?.name || 'Company Reviews'}
                 </Typography>
+                {!hr && (
+                    <Button variant="contained" onClick={() => setWriting(true)}>
+                        Submit review
+                    </Button>
+                )}
                 {companyId && (
                     <Button
                         onClick={() => {
@@ -66,6 +84,19 @@ function Dashboard() {
                     </Button>
                 )}
             </Stack>
+            {writing && !hr && (
+                <SubmitStructuredReview
+                    account={user._id}
+                    companyId={companyId}
+                    onClose={() => setWriting(false)}
+                    onPublished={(id) => {
+                        setWriting(false);
+                        filter({});
+                        setSearch({ companyId: id });
+                        onPublished();
+                    }}
+                />
+            )}
             {data && (
                 <Box display="grid" gap={2} gridTemplateColumns={{ xs: '1fr', sm: 'repeat(3,minmax(0,1fr))' }}>
                     {[
@@ -130,3 +161,5 @@ function Dashboard() {
         </Stack>
     );
 }
+
+Dashboard.propTypes = { onPublished: PropTypes.func.isRequired };

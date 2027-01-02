@@ -1,3 +1,4 @@
+import { categories } from './reviewFields';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Avatar, Box, Button, Card, Chip, Collapse, Divider, Rating, Stack, Typography } from '@mui/material';
@@ -6,12 +7,6 @@ import PATHS from '@constants/routes/paths';
 
 const date = (value) =>
     new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const dimensions = [
-    ['workCultureRating', 'Work culture'],
-    ['managementRating', 'Management'],
-    ['careerGrowthRating', 'Career growth'],
-];
-
 export default function ReviewCard({ review, children }) {
     const [expanded, setExpanded] = useState(false);
     const { company, rating, createdAt, reviewTitle, reviewContent, responses, salaryRange } = review;
@@ -55,13 +50,20 @@ export default function ReviewCard({ review, children }) {
                 <Collapse in={expanded} id={detailId}>
                     <Stack spacing={2}>
                         <Box display="grid" gap={1.5} gridTemplateColumns="repeat(auto-fit, minmax(140px, 1fr))">
-                            {dimensions.map(([field, label]) => (
-                                <Stack key={field}>
-                                    <Typography variant="caption">{label}</Typography>
-                                    <Rating size="small" value={review[field]} readOnly />
-                                </Stack>
-                            ))}
+                            {categories
+                                .filter(([field]) => review[field] != null)
+                                .map(([field, label]) => (
+                                    <Stack key={field}>
+                                        <Typography variant="caption">{label}</Typography>
+                                        <Rating size="small" value={review[field]} readOnly />
+                                    </Stack>
+                                ))}
                         </Box>
+                        {(review.jobTitle || review.employmentType) && (
+                            <Typography variant="body2">
+                                {[review.jobTitle, review.employmentType].filter(Boolean).join(' · ')}
+                            </Typography>
+                        )}
                         {salaryRange && <Typography variant="body2">Salary range · {salaryRange}</Typography>}
                         {responses.map((reply) => (
                             <Box key={reply._id} sx={{ borderLeft: 3, borderColor: 'primary.main', pl: 2 }}>
