@@ -22,6 +22,7 @@ const PATHS = {
         FINAL_SETTLEMENT: '/company/settlement/:employeeId'
     },
     REVIEWS: '/reviews',
+    REVIEW_ANALYTICS: '/reviews/analytics',
     DASHBOARD: {
         INDEX: '/dashboard',
     },

@@ -1,10 +1,11 @@
+import PATHS from '@constants/routes/paths';
 import PropTypes from 'prop-types';
 import SubmitStructuredReview from './SubmitStructuredReview';
 import ManageReviewResponse from './ManageReviewResponse';
 import DynamicSortFilter from './DynamicSortFilter';
 import { useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Alert, Box, Button, Card, LinearProgress, Pagination, Stack, Typography } from '@mui/material';
 import { useGetCompanyReviewsQuery } from '@features/review/companyReviewApiSlice';
@@ -68,6 +69,11 @@ function Dashboard({ onPublished }) {
                 <Typography variant="h4" component="h1">
                     {data?.company?.name || 'Company Reviews'}
                 </Typography>
+                {hr && (
+                    <Button component={Link} variant="contained" to={PATHS.REVIEW_ANALYTICS}>
+                        Review analytics
+                    </Button>
+                )}
                 {!hr && (
                     <Button variant="contained" onClick={() => setWriting(true)}>
                         Submit review

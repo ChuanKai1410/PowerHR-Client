@@ -10,11 +10,13 @@ import * as User from '@pages/user';
 import * as Job from '@pages/job';
 import * as Admin from '@pages/admin';
 
+const ReviewAnalytics = lazy(() => import('@pages/review/ReviewAnalytics'));
 const CompanyReviews = lazy(() => import('@pages/review/CompanyReviews'));
 
 const privateRoutes = (
     <Route element={<ProtectedRoute />}>
         <Route element={<PrivateLayout />}>
+            <Route path={PATHS.REVIEW_ANALYTICS} element={<ReviewAnalytics />} />
             <Route path={PATHS.REVIEWS} element={<CompanyReviews />} />
             <Route path={PATHS.DASHBOARD.INDEX} element={<User.Dashboard />} />
 
