@@ -34,7 +34,7 @@ function Dashboard({ onPublished }) {
         setFilters(values);
     }, []);
     const [posted, setPosted] = useState(false);
-    const filtered = Boolean(filters.rating || filters.salaryRange || filters.search);
+    const filtered = Boolean(filters.industry || filters.rating || filters.salaryRange || filters.search);
     const user = useSelector((state) => state.auth.user);
     const [search, setSearch] = useSearchParams();
     const hr = user.role === 'HR';
@@ -118,6 +118,7 @@ function Dashboard({ onPublished }) {
             <DynamicSortFilter
                 filters={filters}
                 onChange={filter}
+                industries={previous?.industries || []}
                 salaryRanges={previous?.salaryRanges || []}
                 scoped={hr || Boolean(companyId)}
             />

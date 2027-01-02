@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Button, Card, MenuItem, TextField } from '@mui/material';
 
-export default function DynamicSortFilter({ filters, onChange, salaryRanges, scoped }) {
+export default function DynamicSortFilter({ filters, onChange, salaryRanges, industries, scoped }) {
     const [search, setSearch] = useState(filters.search || '');
     useEffect(() => {
         if (search.trim() === (filters.search || '')) return;
@@ -52,6 +52,10 @@ export default function DynamicSortFilter({ filters, onChange, salaryRanges, sco
                     ['', 'All ranges'],
                     ...salaryRanges.map((value) => [value, value]),
                 ])}
+                {field('industry', 'Industry', [
+                    ['', 'All industries'],
+                    ...industries.map((value) => [value, value[0].toUpperCase() + value.slice(1)]),
+                ])}
                 {field('sort', 'Sort by', [
                     ['', 'Latest review'],
                     ['oldest', 'Oldest review'],
@@ -74,6 +78,7 @@ export default function DynamicSortFilter({ filters, onChange, salaryRanges, sco
 DynamicSortFilter.propTypes = {
     filters: PropTypes.object.isRequired,
     onChange: PropTypes.func.isRequired,
+    industries: PropTypes.array.isRequired,
     salaryRanges: PropTypes.array.isRequired,
     scoped: PropTypes.bool.isRequired,
 };
