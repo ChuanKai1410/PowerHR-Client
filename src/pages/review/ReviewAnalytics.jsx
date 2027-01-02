@@ -1,3 +1,4 @@
+import ExportReport from './ExportReport';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
@@ -145,6 +146,7 @@ function ReportPage() {
                     <Button disabled={isLoading} variant="contained" onClick={() => generate(months)}>
                         Generate report
                     </Button>
+                    {isSuccess && <ExportReport report={data} />}
                 </Stack>
                 <Typography mt={1.5} variant="body2" color="text.secondary">
                     Includes the current month to date in Malaysia. At least two published reviews are required.

@@ -1,4 +1,4 @@
-import { categories } from './reviewFields';
+import { categories } from './reviewFields.js';
 
 export const reportTitle = 'Company Review Analytics Report';
 export function reportDetails(report) {
